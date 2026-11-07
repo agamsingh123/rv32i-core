@@ -1,0 +1,60 @@
+# rv32i-core
+
+A 5-stage pipelined RV32I CPU in SystemVerilog, verified against the **Spike** ISA reference simulator and targeted at the **Nexys A7 (Artix-7)** FPGA.
+
+> **Status:** 🚧 Rebuild in progress. See [`docs/milestones.md`](docs/milestones.md) for where things stand.
+
+## Why this project exists
+
+This is a ground-up rebuild of an earlier pipelined core. The first version worked, but I checked it by looking at waveforms. This version is built **verification-first**: every retired instruction is compared against Spike, so "it works" means "it matches the golden model on N tests", not "the waveform looked right."
+
+## Highlights (fill in as they become true)
+
+- [ ] RV32I base ISA (see [spec](docs/design-spec.md#1-isa-scope) for exact scope)
+- [ ] Classic 5-stage pipeline: IF / ID / EX / MEM / WB
+- [ ] Full forwarding, load-use stall, branch flush
+- [ ] Self-checking unit testbenches for every datapath block
+- [ ] Commit-log co-simulation against Spike
+- [ ] Passes `rv32ui` tests from `riscv-tests`: __/__
+- [ ] Passes ___ randomized instruction streams from `riscv-dv`
+- [ ] Runs on Nexys A7 at ___ MHz
+
+## Repo layout
+
+```
+rv32i-core/
+├── rtl/            # synthesizable SystemVerilog (one module per file)
+│   └── rv32i_pkg.sv
+├── tb/
+│   ├── unit/       # self-checking testbenches per block
+│   └── core/       # top-level Verilator harness + commit-trace writer
+├── sw/
+│   ├── tests/      # directed assembly tests
+│   ├── env/        # minimal test env (linker script, start code, pass/fail)
+│   └── riscv-tests/ (submodule)
+├── scripts/        # Spike runner, log compare, regression
+├── fpga/           # Nexys A7 constraints + top wrapper
+├── docs/
+└── devlog.md
+```
+
+## Quick start
+
+```bash
+# prerequisites: verilator (5.x), riscv64-unknown-elf-gcc (or riscv32), spike
+make lint          # verilator --lint-only -Wall on all RTL
+make unit          # run all unit testbenches
+make test T=add    # build one test, run RTL + Spike, diff commit logs
+make regress       # everything
+```
+
+## Documentation
+
+| Doc | What's in it |
+|---|---|
+| [design-spec.md](docs/design-spec.md) | ISA scope, memory map, microarchitecture, interfaces |
+| [verification-plan.md](docs/verification-plan.md) | How correctness is proven, test levels, pass criteria, coverage |
+| [milestones.md](docs/milestones.md) | Milestone plan with "done when" criteria |
+| [decisions.md](docs/decisions.md) | Design decisions and the reasoning behind them |
+| [conventions.md](docs/conventions.md) | Coding style, naming, file rules |
+| [devlog.md](devlog.md) | Running log of concepts, bugs, fixes |

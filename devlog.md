@@ -1,0 +1,36 @@
+# Dev Log — rv32i-core
+
+Raw notes for later blog posts and the README. Write the entry while it's fresh; polish later.
+
+**Entry template**
+```
+## YYYY-MM-DD — <short title>
+**Milestone:** M_
+**Did:**
+**Learned:** (concept, in my own words)
+**Bug:** symptom → root cause → fix → how a test would have caught it
+**Decision:** (link D-NNN)
+**Blog/README idea:**
+```
+
+---
+
+## 2026-11-06 — Kickoff: docs before code
+**Milestone:** M0
+**Did:** Set up the docs skeleton: design spec, verification plan, milestones, decision log, conventions.
+**Learned:**
+**Decision:** D-001 (rebuild), D-002 (Spike as reference)
+**Blog/README idea:** "Why my first CPU 'worked' but wasn't verified," about waveform-checking vs. self-checking against a golden model.
+
+## 2026-11-06 — M0 done: toolchain + Spike
+**Milestone:** M0 ✅
+**Did:** Installed riscv64-unknown-elf-gcc, built Spike from source, ran smoke.S (addi/add/sub/sw/lw + tohost) with --log-commits. exit=0, x3=12, store/load lines correct.
+**Learned:** Spike log line = privilege mode, PC, instruction bits, reg write, mem access. First 5 lines are Spike's boot ROM at 0x1000; real code starts at 0x80000000. The final `j` spins ~5000 times before Spike sees tohost.
+**Bug:** Commands ran from the wrong folder after a failed `cd`, so files ended up in ~ instead of the repo. Fix: check `pwd`.
+**Decision:** D-003 accepted, D-011, D-012.
+
+## 2026-11-06 — M1 started: ALU
+**Milestone:** M1
+**Did:** Wrote `rv32i_pkg.sv` (alu_op_e enum).
+**Decision:** D-013 (enum in package), D-014 (ALU op ≠ funct3), D-015 (combinational), D-016 ($signed for SLT/SRA)
+**Bug:** OR/AND written with `||`/`&&` (logical) instead of `|`/`&` (bitwise). Lint caught it with width warnings, and I fixed it.

@@ -1,0 +1,113 @@
+# Design Decision Log — rv32i-core
+
+One entry per decision. Keep them short. These make good interview answers ("why did you do X instead of Y?").
+
+**Template**
+
+```
+## D-NNN: <title>
+- Date:
+- Status: proposed | accepted | superseded by D-xxx
+- Context: what problem forced a choice
+- Options: A / B / (C)
+- Decision:
+- Why:
+- Consequences: what this makes easier or harder
+```
+
+---
+
+## D-001: Rebuild from scratch instead of extending the old core
+- Date: 2026-10-29
+- Status: accepted
+- Context: The old 5-stage core worked, but it was only checked by eye in waveforms, and it felt too basic to show off.
+- Options: (A) add a testbench to the old core; (B) rebuild with verification designed in from day one
+- Decision: B
+- Why: Verification-first changes the structure (retire port, external memories, valid bits in pipeline regs). Retrofitting all that is messier than building it in.
+- Consequences: More time before a working core. The old core stays on the resume until this one passes M3.
+
+## D-002: Use Spike as the golden reference
+- Date: 2026-10-29
+- Status: accepted
+- Context: Need an independent model to decide what "correct" means.
+- Options: (A) hand-computed expected values; (B) my own C++ ISS; (C) Spike
+- Decision: C
+- Why: Spike is the official RISC-V reference simulator, so its trace is trustworthy, and writing my own ISS would risk repeating my own misunderstandings in both models.
+- Consequences: The tests must avoid anything Spike treats as a trap but the core doesn't implement (CSRs, misaligned access, illegal instructions).
+
+## D-003: Reset vector at 0x8000_0000
+- Date: 2026-11-06
+- Status: accepted (M0 smoke test confirmed Spike starts user code here)
+- Context: Spike and riscv-tests both load programs at `0x8000_0000` by default.
+- Decision: Match it.
+- Why: Then RTL and Spike PCs line up with no translation in the compare script.
+
+## D-004: Memories external to the core
+- Date: 2026-11-06
+- Status: proposed
+- Decision: `core_top` exposes IMEM/DMEM ports; memories are instantiated in the TB or FPGA wrapper.
+- Why: The same RTL works with a sim memory model and with BRAM.
+
+## D-011: Build Spike from source, cross-compile with riscv64-unknown-elf-gcc
+- Date: 2026-11-06
+- Status: accepted
+- Context: Need a golden model and a compiler that emits RV32I machine code.
+- Decision: Ubuntu's `gcc-riscv64-unknown-elf` package plus Spike built from GitHub source.
+- Why: Spike has no Ubuntu package, and building it from source gets the newest version. The "riscv64" compiler can still emit 32-bit code: `-march=rv32i -mabi=ilp32` restricts it to the base 32-bit integer ISA.
+- Consequences: Must clone with `--recursive` (softfloat is a git submodule).
+
+## D-012: End-of-test signaled by a store to `tohost`
+- Date: 2026-11-06
+- Status: accepted
+- Context: A bare-metal program has no OS to call `exit()`.
+- Decision: Programs write `1` (pass) to a `tohost` symbol. Spike's host interface watches that address and exits.
+- Why: It's the standard riscv-tests convention, so the RTL testbench can watch the same address and both sides end at the same instruction.
+- Consequences: The final self-loop `j 1b` appears ~5000 times in Spike's log and must be trimmed before comparing.
+
+## D-013: ALU ops are an enum in a shared package
+- Date: 2026-11-06
+- Status: accepted
+- Context: The decoder, ALU, and testbench all need to agree on what each ALU op code means.
+- Options: (A) raw bit patterns like `4'b0011`; (B) `localparam`s; (C) a `typedef enum` in `rv32i_pkg`
+- Decision: C, `alu_op_e`, 4 bits wide, 10 values
+- Why: Named values make the code readable, the type checker catches mismatches, and waveform viewers show `ALU_SUB` instead of `1`. One definition is shared by every file.
+- Consequences: Every file that uses it needs `import rv32i_pkg::*;` and the package compiles first.
+
+## D-014: ALU op is NOT the raw funct3 field
+- Date: 2026-11-06
+- Status: accepted
+- Context: RISC-V's funct3 field almost identifies the ALU operation.
+- Decision: The decoder translates instruction fields into an `alu_op_e`, and the ALU never sees the raw instruction.
+- Why: funct3 alone is ambiguous (ADD/SUB share `000`, SRL/SRA share `101`; funct7 bit 30 separates them), and loads, stores, AUIPC, and JALR also need ADD. Keeping the ALU independent of the encoding keeps it simple and reusable.
+- Consequences: The decoder holds all the encoding knowledge, so it needs its own thorough testbench.
+
+## D-015: Purely combinational ALU
+- Date: 2026-11-06
+- Status: accepted
+- Decision: `always_comb` with a default assignment and a `default:` case, and no clock.
+- Why: In a single-cycle core the ALU result must be ready in the same cycle. In the pipeline, the EX/MEM register captures it, so the ALU itself doesn't need state. The default assignment prevents inferred latches.
+
+## D-016: Signedness handled explicitly with `$signed`
+- Date: 2026-11-06
+- Status: accepted
+- Context: `logic` vectors are unsigned in SystemVerilog.
+- Decision: SLT uses `$signed(a) < $signed(b)`, and SRA uses `$signed(a) >>> shamt`. Everything else stays unsigned.
+- Why: Without `$signed`, SLT behaves like SLTU and `>>>` behaves like `>>`. Both bugs compile cleanly and fail silently, so they're tested explicitly with sign-differing operands.
+
+## Spec rules (not choices, but worth knowing why)
+- **Shift amount = `b[4:0]`.** A 32-bit value has positions 0–31, and RV32I defines shifts using only the low 5 bits.
+- **SLT/SLTU result is zero-extended** to 32 bits (`{31'b0, lt}`).
+- **x0 always reads 0**, and writes to it are discarded.
+
+---
+
+## Open decisions (resolve before the listed milestone)
+
+| ID | Question | Needed by |
+|---|---|---|
+| D-005 | `ECALL`/`EBREAK` behavior with no traps: halt sim or NOP? | M2 |
+| D-006 | Harvard (separate IMEM/DMEM) or unified memory? | M2 |
+| D-007 | Combinational vs synchronous memory read in single-cycle | M2 |
+| D-008 | Custom minimal test env vs implementing minimal Zicsr for riscv-tests | M3 |
+| D-009 | Where branches resolve (EX vs ID) | M4d |
+| D-010 | Extra feature for M6 | M6 |
