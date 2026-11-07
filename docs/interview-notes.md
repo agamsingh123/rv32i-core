@@ -1,0 +1,1 @@
+- **M1 (git):** First commit swept in `smoke.elf` and `spike.log` because `.gitignore` did not exist yet. Fixed with `.gitignore` + `git rm --cached`. Lesson: add `.gitignore` before the first commit, and track only source, never generated output.
