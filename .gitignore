@@ -1,0 +1,5 @@
+*.elf
+*.log
+obj_dir/
+*.vcd
+*.fst
