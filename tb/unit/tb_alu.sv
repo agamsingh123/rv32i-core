@@ -11,7 +11,10 @@ import rv32i_pkg::*;
  a = 32'd5;
  b = 32'd7;
  #1;
- $display("result = %0d", result);
+ if (result !== 32'd12)
+ $display("Fail, expected: %0d, got %0d", 32'd12, result);
+ else
+ $display("Pass");
  $finish;
  end
  endmodule
