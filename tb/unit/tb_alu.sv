@@ -21,6 +21,12 @@ import rv32i_pkg::*;
 
  initial begin
    check(ALU_ADD, 32'd5, 32'd7, 32'd12);
+   check(ALU_SUB, 32'd5, 32'd7, 32'hFFFF_FFFE);
+   check(ALU_ADD, 32'hFFFF_FFFF, 32'd1, 32'd0);
+   check(ALU_SLT,  32'hFFFF_FFFF, 32'd1, 32'd1);   // is a < b, signed?
+   check(ALU_SLTU, 32'hFFFF_FFFF, 32'd1, 32'd0);   // is a < b, unsigned?
+   check(ALU_SRL, 32'h8000_0000, 32'd4, 32'h0800_0000);
+   check(ALU_SRA, 32'h8000_0000, 32'd4, 32'hF800_0000);
    $finish;
  end
  endmodule
