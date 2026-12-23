@@ -34,3 +34,9 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Did:** Wrote `rv32i_pkg.sv` (alu_op_e enum).
 **Decision:** D-013 (enum in package), D-014 (ALU op ≠ funct3), D-015 (combinational), D-016 ($signed for SLT/SRA)
 **Bug:** OR/AND written with `||`/`&&` (logical) instead of `|`/`&` (bitwise). Lint caught it with width warnings, and I fixed it.
+
+## 2026-12-23: ALU verified
+**Milestone:** M1
+**Did:** Finished tb_alu: check task, reference model, random loop. 10,011 checks pass.
+**Bug:** Random tests failed only on SLL. The hand-worked SLL test passed, so I checked the reference model: it shifted right instead of left.
+**Learned:** A failing test can mean the testbench is wrong. `|` works on bits, `||` is true/false.

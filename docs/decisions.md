@@ -111,3 +111,10 @@ One entry per decision. Keep them short. These make good interview answers ("why
 | D-008 | Custom minimal test env vs implementing minimal Zicsr for riscv-tests | M3 |
 | D-009 | Where branches resolve (EX vs ID) | M4d |
 | D-010 | Extra feature for M6 | M6 |
+
+## D-017: ALU testbench = hand-checked cases + random vs. reference model
+- Date: 2026-12-23
+- Status: accepted
+- Decision: 11 directed checks with hand-worked answers, plus 10,000 random checks against `ref_alu()`, which avoids copying the RTL.
+- Why: Random finds cases I didn't think of. Hand-worked answers don't depend on the RTL or the model.
+- Consequences: The model can be wrong too, so a mismatch means "check both."
