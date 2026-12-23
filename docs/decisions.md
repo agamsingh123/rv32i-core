@@ -125,3 +125,10 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Decision: Reads are combinational. Writes happen on posedge when `we_i` is 1. Writes to x0 are ignored, and reads of x0 return 0.
 - Why: One instruction reads two sources and writes one result. A clocked write means an instruction like `add x1, x1, x2` updates x1 exactly once.
 - Testing: The testbench drives inputs on negedge so they are stable at posedge, which avoids races.
+
+## D-019: Immediate generator takes a format select, tested with assembler output
+- Date: 2026-12-23
+- Status: accepted
+- Decision: `immgen` is combinational. The decoder will pick the format with `imm_type_e` (I, S, B, U, J).
+- Why: The format is decided in one place, the decoder, so immgen only rearranges bits.
+- Testing: Instruction bits come from the RISC-V assembler, so expected values don't depend on my RTL.

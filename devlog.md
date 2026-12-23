@@ -46,3 +46,9 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Did:** Wrote regfile.sv and tb_regfile. 35 checks pass: basic reads, x0, write enable off, all 32 registers.
 **Bug:** Both read ports used the write address (rd) instead of rs1/rs2. Lint can't catch this because it's valid code.
 **Learned:** rs = source, rd = destination. Compare the address to 0, not the contents of regs[0].
+
+## 2026-12-23: Immediate generator verified
+**Milestone:** M1
+**Did:** Wrote immgen.sv (I, S, B, U, J) and tb_immgen. 11 checks pass, including negatives.
+**Bug:** Sliced S-type by immediate position ([11:5]) instead of instruction position ([31:25]).
+**Learned:** Sign extension copies the top bit. Copying one bit is not the same as grabbing 20 bits.
