@@ -40,3 +40,9 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Did:** Finished tb_alu: check task, reference model, random loop. 10,011 checks pass.
 **Bug:** Random tests failed only on SLL. The hand-worked SLL test passed, so I checked the reference model: it shifted right instead of left.
 **Learned:** A failing test can mean the testbench is wrong. `|` works on bits, `||` is true/false.
+
+## 2026-12-23: Register file verified
+**Milestone:** M1
+**Did:** Wrote regfile.sv and tb_regfile. 35 checks pass: basic reads, x0, write enable off, all 32 registers.
+**Bug:** Both read ports used the write address (rd) instead of rs1/rs2. Lint can't catch this because it's valid code.
+**Learned:** rs = source, rd = destination. Compare the address to 0, not the contents of regs[0].

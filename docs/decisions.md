@@ -118,3 +118,10 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Decision: 11 directed checks with hand-worked answers, plus 10,000 random checks against `ref_alu()`, which avoids copying the RTL.
 - Why: Random finds cases I didn't think of. Hand-worked answers don't depend on the RTL or the model.
 - Consequences: The model can be wrong too, so a mismatch means "check both."
+
+## D-018: Register file = 2 combinational reads, 1 synchronous write, x0 hardwired to 0
+- Date: 2026-12-23
+- Status: accepted
+- Decision: Reads are combinational. Writes happen on posedge when `we_i` is 1. Writes to x0 are ignored, and reads of x0 return 0.
+- Why: One instruction reads two sources and writes one result. A clocked write means an instruction like `add x1, x1, x2` updates x1 exactly once.
+- Testing: The testbench drives inputs on negedge so they are stable at posedge, which avoids races.
