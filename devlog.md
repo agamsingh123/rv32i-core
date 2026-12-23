@@ -52,3 +52,9 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Did:** Wrote immgen.sv (I, S, B, U, J) and tb_immgen. 11 checks pass, including negatives.
 **Bug:** Sliced S-type by immediate position ([11:5]) instead of instruction position ([31:25]).
 **Learned:** Sign extension copies the top bit. Copying one bit is not the same as grabbing 20 bits.
+
+## 2026-12-23: Branch unit verified
+**Milestone:** M1
+**Did:** Wrote branch_unit.sv (beq, bne, blt, bge, bltu, bgeu) and tb_branch_unit. 12 checks pass.
+**Bug:** Used > instead of >= for bge and bgeu. Only shows up when both inputs are equal.
+**Learned:** Test the boundary case. Use !== in testbenches and != in RTL.

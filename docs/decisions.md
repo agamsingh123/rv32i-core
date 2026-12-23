@@ -132,3 +132,9 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Decision: `immgen` is combinational. The decoder will pick the format with `imm_type_e` (I, S, B, U, J).
 - Why: The format is decided in one place, the decoder, so immgen only rearranges bits.
 - Testing: Instruction bits come from the RISC-V assembler, so expected values don't depend on my RTL.
+
+## D-020: Separate branch unit, controlled by funct3
+- Date: 2026-12-23
+- Status: accepted
+- Decision: A small combinational block compares rs1 and rs2 and outputs `taken`. It uses funct3 directly.
+- Why: The ALU is busy computing the branch target (PC + immediate) in the same cycle, so the comparison needs its own hardware.
