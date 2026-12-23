@@ -4,6 +4,10 @@ A 5-stage pipelined RV32I CPU in SystemVerilog, verified against the **Spike** I
 
 > **Status:** 🚧 Rebuild in progress. See [`docs/milestones.md`](docs/milestones.md) for where things stand.
 
+## CPU block diagram
+
+![RV32I single-cycle CPU block diagram](docs/cpu-diagram.svg)
+
 ## Why this project exists
 
 This is a ground-up rebuild of an earlier pipelined core. The first version worked, but I checked it by looking at waveforms. This version is built **verification-first**: every retired instruction is compared against Spike, so "it works" means "it matches the golden model on N tests", not "the waveform looked right."
