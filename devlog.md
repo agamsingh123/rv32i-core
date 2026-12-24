@@ -58,3 +58,10 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Did:** Wrote branch_unit.sv (beq, bne, blt, bge, bltu, bgeu) and tb_branch_unit. 12 checks pass.
 **Bug:** Used > instead of >= for bge and bgeu. Only shows up when both inputs are equal.
 **Learned:** Test the boundary case. Use !== in testbenches and != in RTL.
+
+## 2026-12-24: Load/store unit verified
+**Milestone:** M1
+**Did:** Wrote lsu.sv: byte/half select, sign and zero extension, store mask and data. 18 checks pass.
+**Bug:** lh used 24 copies of bit 7 (copied from lb) instead of 16 copies of bit 15. Caught in review. Test value 1280 covers it, because bits 15 and 7 differ.
+**Learned:** A mask is one on/off switch per byte, not a number. Pick test values where the right and wrong bit are different.
+**TODO:** Rewrite the branch, immgen, lsu and regfile testbenches myself from a blank file.

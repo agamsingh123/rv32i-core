@@ -138,3 +138,10 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Status: accepted
 - Decision: A small combinational block compares rs1 and rs2 and outputs `taken`. It uses funct3 directly.
 - Why: The ALU is busy computing the branch target (PC + immediate) in the same cycle, so the comparison needs its own hardware.
+
+## D-021: Stores copy the data into every position and use a byte mask
+- Date: 2026-12-24
+- Status: accepted
+- Decision: For sb and sh, the byte or half is repeated across all 32 bits. A 4-bit mask picks which bytes memory writes.
+- Why: Repeating the data is just wiring, so no shifter is needed to line it up.
+- Note: The mask is always driven, so the decoder's write enable must stop non-store instructions from writing. Misaligned addresses are not handled.
