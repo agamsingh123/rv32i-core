@@ -48,9 +48,9 @@
 <text class="l" x="780" y="18">write back to rd</text>
 <text class="l" x="640" y="73">control (drives every block)</text>
 <text class="l" x="867" y="278">address</text>
-<g id="PC" class="todo"><rect x="40" y="230" width="90" height="60" rx="6"/><text x="85" y="265">PC</text></g>
+<g id="PC" class="wip"><rect x="40" y="230" width="90" height="60" rx="6"/><text x="85" y="265">PC</text></g>
 <g id="IMEM" class="todo"><rect x="180" y="220" width="120" height="80" rx="6"/><text x="240" y="256">Instruction</text><text x="240" y="274">memory</text></g>
-<g id="DEC" class="wip"><rect x="360" y="50" width="130" height="60" rx="6"/><text x="425" y="85">Decoder</text></g>
+<g id="DEC" class="done"><rect x="360" y="50" width="130" height="60" rx="6"/><text x="425" y="85">Decoder</text></g>
 <g id="RF" class="done"><rect x="360" y="210" width="130" height="100" rx="6"/><text x="425" y="265">Register file</text></g>
 <g id="IMM" class="done"><rect x="360" y="370" width="130" height="60" rx="6"/><text x="425" y="396">Immediate</text><text x="425" y="414">generator</text></g>
 <g id="MUX" class="todo"><rect x="560" y="220" width="110" height="80" rx="6"/><text x="615" y="256">ALU input</text><text x="615" y="274">muxes</text></g>

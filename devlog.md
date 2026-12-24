@@ -65,3 +65,8 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Bug:** lh used 24 copies of bit 7 (copied from lb) instead of 16 copies of bit 15. Caught in review. Test value 1280 covers it, because bits 15 and 7 differ.
 **Learned:** A mask is one on/off switch per byte, not a number. Pick test values where the right and wrong bit are different.
 **TODO:** Rewrite the branch, immgen, lsu and regfile testbenches myself from a blank file.
+
+## 2026-12-24: Decoder verified, M1 complete
+**Milestone:** M1 done
+**Did:** Finished decoder.sv for all 9 RV32I opcodes used so far. 21 checks pass with instruction bits from the assembler.
+**Learned:** The opcode picks the type of instruction, funct3 and bit 30 pick the exact one.

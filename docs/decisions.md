@@ -145,3 +145,16 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Decision: For sb and sh, the byte or half is repeated across all 32 bits. A 4-bit mask picks which bytes memory writes.
 - Why: Repeating the data is just wiring, so no shifter is needed to line it up.
 - Note: The mask is always driven, so the decoder's write enable must stop non-store instructions from writing. Misaligned addresses are not handled.
+
+## D-022: Decoder defaults to everything off
+- Date: 2026-12-24
+- Status: accepted
+- Decision: One combinational decoder turns the instruction into control switches. Every output gets a default first, then each opcode turns on what it needs.
+- Why: Defaults prevent accidental latches, and an unknown instruction can't write a register or memory.
+- Detail: SUB needs bit 30 and bit 5. There is no subi, and in addi bit 30 is part of the immediate.
+
+## D-023: The ALU computes branch and jump targets
+- Date: 2026-12-24
+- Status: accepted
+- Decision: `alu_a_sel` feeds the PC into the ALU for branches, jal and auipc.
+- Why: The branch unit does the comparison, so the ALU is free to compute PC + offset without a second adder.

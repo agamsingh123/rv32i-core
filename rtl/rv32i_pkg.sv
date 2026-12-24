@@ -1,5 +1,6 @@
 package rv32i_pkg;
 
+  // which operation the ALU does
   typedef enum logic [3:0] {
     ALU_ADD,
     ALU_SUB,
@@ -15,5 +16,8 @@ package rv32i_pkg;
 
   // which immediate format an instruction uses
   typedef enum logic [2:0] { IMM_I, IMM_S, IMM_B, IMM_U, IMM_J } imm_type_e;
+
+  // where the value written to rd comes from
+  typedef enum logic [1:0] { WB_ALU, WB_MEM, WB_PC4, WB_IMM } wb_sel_e;
 
 endpackage
