@@ -76,3 +76,8 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Did:** Wired all six blocks into core.sv with the PC, muxes and write-back. Ran a 14-instruction program: loop, store, load, function call and return. 6 checks pass.
 **Bug:** Wrote next_pc into rd for jal instead of pc + 4. They only differ on a jump, so the function would never return. Caught in review; tb_core also fails if it's put back.
 **Learned:** Register number vs value: instr[19:15] is which register, rs1_data is what's in it.
+
+## 2026-12-26: Programs load from files
+**Milestone:** M3 step 1
+**Did:** Added scripts/run.sh and tb_prog.sv. smoke.S, which ran on Spike in November, now runs to completion on my core in 11 cycles.
+**Learned:** Program path: assembly -> elf -> hex -> memory. tohost is how a bare-metal program reports pass or fail. smoke.S does not check its own answers, so its PASS only means it reached the end.

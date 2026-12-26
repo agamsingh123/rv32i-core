@@ -165,3 +165,9 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Decision: The core has one port for instructions and one for data. In simulation, both connect to the same memory array.
 - Why: A single-cycle CPU fetches an instruction and does a load or store in the same cycle, so it needs two ports.
 - Detail: `dmem_wmask` is forced to 0 unless the instruction is a store.
+
+## D-025: One script assembles and runs any program, using tohost for pass/fail
+- Date: 2026-12-26
+- Status: accepted
+- Decision: `scripts/run.sh <file.S>` builds the program, turns it into a hex file, and runs it in `tb_prog`. Writing 1 to `tohost` means pass, anything else is a failing test number. It times out after 100,000 cycles.
+- Why: Spike and the official RISC-V tests use the same convention, so the same program runs on both without changes.
