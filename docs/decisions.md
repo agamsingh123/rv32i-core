@@ -158,3 +158,10 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Status: accepted
 - Decision: `alu_a_sel` feeds the PC into the ALU for branches, jal and auipc.
 - Why: The branch unit does the comparison, so the ALU is free to compute PC + offset without a second adder.
+
+## D-024: Single-cycle core with separate instruction and data ports
+- Date: 2026-12-26
+- Status: accepted
+- Decision: The core has one port for instructions and one for data. In simulation, both connect to the same memory array.
+- Why: A single-cycle CPU fetches an instruction and does a load or store in the same cycle, so it needs two ports.
+- Detail: `dmem_wmask` is forced to 0 unless the instruction is a store.

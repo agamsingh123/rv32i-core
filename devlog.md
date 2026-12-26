@@ -70,3 +70,9 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Milestone:** M1 done
 **Did:** Finished decoder.sv for all 9 RV32I opcodes used so far. 21 checks pass with instruction bits from the assembler.
 **Learned:** The opcode picks the type of instruction, funct3 and bit 30 pick the exact one.
+
+## 2026-12-26: The CPU runs its first program
+**Milestone:** M2
+**Did:** Wired all six blocks into core.sv with the PC, muxes and write-back. Ran a 14-instruction program: loop, store, load, function call and return. 6 checks pass.
+**Bug:** Wrote next_pc into rd for jal instead of pc + 4. They only differ on a jump, so the function would never return. Caught in review; tb_core also fails if it's put back.
+**Learned:** Register number vs value: instr[19:15] is which register, rs1_data is what's in it.
