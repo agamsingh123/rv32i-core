@@ -171,3 +171,10 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Status: accepted
 - Decision: `scripts/run.sh <file.S>` builds the program, turns it into a hex file, and runs it in `tb_prog`. Writing 1 to `tohost` means pass, anything else is a failing test number. It times out after 100,000 cycles.
 - Why: Spike and the official RISC-V tests use the same convention, so the same program runs on both without changes.
+
+## D-026: Run riscv-tests with a custom startup instead of adding CSRs
+- Date: 2026-12-28
+- Status: accepted (settles D-008)
+- Decision: `sw/env/riscv_test.h` replaces the official startup, which needs control registers and traps. The tests themselves are unchanged. `ma_data` is skipped.
+- Why: The tests only need a way to start and to report through `tohost`. Adding CSRs would add hardware that RV32I doesn't require.
+- Consequences: Traps and misaligned accesses are not tested. Suite version: riscv-tests commit d11abcf.

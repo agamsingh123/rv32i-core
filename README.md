@@ -68,6 +68,13 @@ make regress       # everything
 I'm building this project to learn CPU design, and I used an AI assistant (Claude) as a tutor.
 
 - **Design (`rtl/`):** The design was broken down to me with AI and I designed each component myself with AI checks+lints for syntax errors.
-- **Testbenches (`tb/`):** I built the ALU testbench step by step with AI guidance. The testbenches for the register file, immediate generator, branch unit, load/store unit, decoder, full core and program runner were mostly AI-generated.
+- **Testbenches (`tb/`):** I built the ALU testbench step by step with AI guidance. The testbenches for the register file, immediate generator, branch unit, load/store unit, decoder, full core, program runner and test scripts were mostly AI-generated.
 
 **Next:** I'm learning to write testbenches myself, and plan to rewrite the AI-generated ones from scratch, then explore UVM.
+
+## Test results
+
+- **Official riscv-tests (rv32ui):** 42 of 43 pass. The one not run, `ma_data`, needs misaligned loads and stores, which this core doesn't support.
+- The core has no CSRs, so the tests use a small custom startup (`sw/env/riscv_test.h`). The test programs themselves are unchanged.
+
+To run them, clone [riscv-tests](https://github.com/riscv-software-src/riscv-tests) into your home folder, then run `scripts/riscv_tests.sh`.

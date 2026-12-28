@@ -81,3 +81,9 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Milestone:** M3 step 1
 **Did:** Added scripts/run.sh and tb_prog.sv. smoke.S, which ran on Spike in November, now runs to completion on my core in 11 cycles.
 **Learned:** Program path: assembly -> elf -> hex -> memory. tohost is how a bare-metal program reports pass or fail. smoke.S does not check its own answers, so its PASS only means it reached the end.
+
+## 2026-12-28: Official RISC-V tests pass
+**Milestone:** M3 step 2
+**Did:** Added scripts/riscv_tests.sh. 42 rv32ui tests pass, 0 fail, 1 skipped (misaligned access).
+**Checked the tests:** Putting back the old lh sign bit, bge and jal link bugs makes tests fail.
+**Next:** Compare every instruction against Spike.
