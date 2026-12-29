@@ -87,3 +87,10 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Did:** Added scripts/riscv_tests.sh. 42 rv32ui tests pass, 0 fail, 1 skipped (misaligned access).
 **Checked the tests:** Putting back the old lh sign bit, bge and jal link bugs makes tests fail.
 **Next:** Compare every instruction against Spike.
+
+## 2026-12-28: The core matches Spike
+**Milestone:** M3 done
+**Did:** Added instruction logging and co-simulation. 44 programs, about 12,000 instructions, no differences.
+**Checked the checker:** Breaking sra on purpose points straight at the bad instruction and shows both answers.
+**Bug:** The comparison crashed on half-written logs when a program timed out. Fixed.
+**Next:** M4, the 5-stage pipeline.

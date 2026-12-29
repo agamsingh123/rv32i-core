@@ -178,3 +178,10 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Decision: `sw/env/riscv_test.h` replaces the official startup, which needs control registers and traps. The tests themselves are unchanged. `ma_data` is skipped.
 - Why: The tests only need a way to start and to report through `tohost`. Adding CSRs would add hardware that RV32I doesn't require.
 - Consequences: Traps and misaligned accesses are not tested. Suite version: riscv-tests commit d11abcf.
+
+## D-027: Compare every instruction against Spike
+- Date: 2026-12-28
+- Status: accepted
+- Decision: `tb_prog` logs each instruction in Spike's commit-log style. `scripts/cosim.sh` runs a program on both, and `compare_logs.py` stops at the first difference.
+- Why: The official tests only say which test failed. This shows the exact instruction and both values.
+- Consequences: The pipelined core must log instructions when they finish, in program order, so the same check works on it.

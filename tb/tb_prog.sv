@@ -1,4 +1,5 @@
 // Runs any program from a hex file until it writes to tohost.
+// With +trace=<file>, also logs every instruction in the same style as Spike.
 module tb_prog;
   logic        clk = 0;
   logic        rst = 1;
@@ -26,13 +27,35 @@ module tb_prog;
       if (dmem_wmask[i]) mem[dmem_addr[15:2]][8*i +: 8] <= dmem_wdata[8*i +: 8];
   end
 
+  // instruction log: PC, bits, register written, memory accessed
+  int    trace = 0;
+  string trace_file;
+  always_ff @(posedge clk) begin
+    if (trace != 0 && !rst) begin
+      $fwrite(trace, "core   0: 3 0x%h (0x%h)", dut.pc, dut.instr);
+      if (dut.rd_we && dut.instr[11:7] != 5'd0)
+        $fwrite(trace, " x%0d 0x%h", dut.instr[11:7], dut.rd_data);
+      if (dut.wb_sel == rv32i_pkg::WB_MEM)
+        $fwrite(trace, " mem 0x%h", dmem_addr);
+      if (dut.mem_we)
+        case (dut.instr[13:12])
+          2'b00:   $fwrite(trace, " mem 0x%h 0x%h", dmem_addr, dut.rs2_data[7:0]);
+          2'b01:   $fwrite(trace, " mem 0x%h 0x%h", dmem_addr, dut.rs2_data[15:0]);
+          default: $fwrite(trace, " mem 0x%h 0x%h", dmem_addr, dut.rs2_data);
+        endcase
+      $fwrite(trace, "\n");
+    end
+  end
+
   string       hex_file;
+  logic [31:0] result;
   logic [31:0] tohost;
   int          cycles = 0;
 
   initial begin
     if (!$value$plusargs("hex=%s", hex_file)) $fatal(1, "missing +hex=<file>");
     if (!$value$plusargs("tohost=%h", tohost)) $fatal(1, "missing +tohost=<address>");
+    if ($value$plusargs("trace=%s", trace_file)) trace = $fopen(trace_file, "w");
     for (int i = 0; i < 16384; i++) mem[i] = 32'd0;
     $readmemh(hex_file, mem);
 
@@ -46,10 +69,14 @@ module tb_prog;
       if (cycles > 100000) $fatal(1, "FAIL: timed out, pc=%h", imem_addr);
     end
 
-    if (dmem_wdata == 32'd1)
+    result = dmem_wdata;
+    @(negedge clk);                    // let the last store finish and get logged
+    if (trace != 0) $fclose(trace);
+
+    if (result == 32'd1)
       $display("PASS (%0d cycles)", cycles);
     else
-      $fatal(1, "FAIL: test number %0d (%0d cycles)", dmem_wdata >> 1, cycles);
+      $fatal(1, "FAIL: test number %0d (%0d cycles)", result >> 1, cycles);
     $finish;
   end
 endmodule

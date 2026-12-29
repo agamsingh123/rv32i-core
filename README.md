@@ -78,3 +78,5 @@ I'm building this project to learn CPU design, and I used an AI assistant (Claud
 - The core has no CSRs, so the tests use a small custom startup (`sw/env/riscv_test.h`). The test programs themselves are unchanged.
 
 To run them, clone [riscv-tests](https://github.com/riscv-software-src/riscv-tests) into your home folder, then run `scripts/riscv_tests.sh`.
+
+- **Spike co-simulation:** 44 programs (about 12,000 instructions) match the Spike reference simulator. Every instruction's PC, encoding, register write and memory access is compared. Run it with `scripts/cosim.sh`.
