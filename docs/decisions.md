@@ -185,3 +185,10 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Decision: `tb_prog` logs each instruction in Spike's commit-log style. `scripts/cosim.sh` runs a program on both, and `compare_logs.py` stops at the first difference.
 - Why: The official tests only say which test failed. This shows the exact instruction and both values.
 - Consequences: The pipelined core must log instructions when they finish, in program order, so the same check works on it.
+
+## D-028: Forward from MEM and WB, newest first
+- Date: 2026-12-30
+- Status: accepted
+- Decision: Each ALU input takes its value from MEM if that instruction writes the register, otherwise from WB, otherwise from the register file. Registers being written in the same cycle they're read are bypassed in ID.
+- Why: Without it, every dependent instruction would have to wait for write-back. MEM is checked first because it holds the more recent write.
+- Detail: x0 is never forwarded. Stores also use the forwarded rs2 value. Load data is not forwarded from MEM, because on real memory it arrives too late in the cycle.

@@ -94,3 +94,9 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Checked the checker:** Breaking sra on purpose points straight at the bad instruction and shows both answers.
 **Bug:** The comparison crashed on half-written logs when a program timed out. Fixed.
 **Next:** M4, the 5-stage pipeline.
+
+## 2026-12-30: Pipeline registers and forwarding
+**Milestone:** M4 steps 1 and 2
+**Did:** Added the four pipeline registers, then forwarding for both ALU inputs. smoke.S matches Spike with no nops.
+**Learned:** Carry only what later stages need: rs1 is done after EX, rs2 is still needed for stores. Forward the newest value.
+**Next:** Branches and jumps, then the load-use stall.

@@ -1,6 +1,5 @@
 // 5-stage pipelined RV32I core.
-// Step 1: pipeline registers only. No hazard handling yet, so back-to-back
-// dependent instructions, branches and jumps do not work.
+// Step 2: forwarding added. Load-use stalls, branches and jumps do not work yet.
 module core_pipe
   import rv32i_pkg::*;
 (
@@ -48,6 +47,7 @@ module core_pipe
   ctrl_t       id_ctrl;
   imm_type_e   id_imm_type;
   logic [31:0] id_rs1_data, id_rs2_data, id_imm;
+  logic [31:0] rf_rs1_data, rf_rs2_data;          // straight from the register file
 
   // these come back from the last stage
   logic        wb_rd_we;
@@ -80,9 +80,13 @@ module core_pipe
     .rs2_addr_i (id_instr[24:20]),
     .rd_addr_i  (wb_rd),
     .rd_data_i  (wb_data),
-    .rs1_data_o (id_rs1_data),
-    .rs2_data_o (id_rs2_data)
+    .rs1_data_o (rf_rs1_data),
+    .rs2_data_o (rf_rs2_data)
   );
+
+  // if WB is writing the register we're reading right now, take the new value
+  assign id_rs1_data = (wb_rd_we && wb_rd != 5'd0 && wb_rd == id_instr[19:15]) ? wb_data : rf_rs1_data;
+  assign id_rs2_data = (wb_rd_we && wb_rd != 5'd0 && wb_rd == id_instr[24:20]) ? wb_data : rf_rs2_data;
 
   // ---- ID/EX register ----
   logic        ex_valid;
@@ -114,8 +118,35 @@ module core_pipe
   // ==== EX: run the ALU ======================================================
   logic [31:0] ex_alu_a, ex_alu_b, ex_alu;
 
-  assign ex_alu_a = ex_ctrl.alu_a_sel ? ex_pc  : ex_rs1_data;
-  assign ex_alu_b = ex_ctrl.alu_b_sel ? ex_imm : ex_rs2_data;
+   // forwarding: get the newest value of rs1 and rs2
+  logic [4:0]  ex_rs1, ex_rs2, mem_rd;            // register numbers
+  logic [31:0] ex_fwd_a, ex_fwd_b, mem_fwd;       // values
+  assign ex_rs1 = ex_instr[19:15];
+  assign ex_rs2 = ex_instr[24:20];
+  assign mem_rd = mem_instr[11:7];
+
+  always_comb begin
+    if (mem_ctrl.rd_we && mem_rd != 5'd0 && mem_rd == ex_rs1)
+      ex_fwd_a = mem_fwd;                         // newest: one instruction ahead
+    else if (wb_ctrl.rd_we && wb_rd != 5'd0 && wb_rd == ex_rs1)
+      ex_fwd_a = wb_data;                         // two instructions ahead
+    else
+      ex_fwd_a = ex_rs1_data;                     // no hazard
+  end
+
+  always_comb begin
+      
+    if (mem_ctrl.rd_we && mem_rd != 5'd0 && mem_rd == ex_rs2)    // rs2's number
+      ex_fwd_b = mem_fwd;
+    else if (wb_ctrl.rd_we && wb_rd != 5'd0 && wb_rd == ex_rs2)  // rs2's number
+      ex_fwd_b = wb_data;
+    else
+      ex_fwd_b = ex_rs2_data;                                         // rs2's value from ID
+ 
+  end
+
+  assign ex_alu_a = ex_ctrl.alu_a_sel ? ex_pc  : ex_fwd_a;
+  assign ex_alu_b = ex_ctrl.alu_b_sel ? ex_imm : ex_fwd_b;
 
   alu u_alu (
     .a_i      (ex_alu_a),
@@ -146,7 +177,7 @@ module core_pipe
       mem_pc       <= ex_pc;
       mem_instr    <= ex_instr;
       mem_alu      <= ex_alu;
-      mem_rs2_data <= ex_rs2_data;
+      mem_rs2_data <= ex_fwd_b;
       mem_imm      <= ex_imm;
     end
   end
@@ -168,16 +199,16 @@ module core_pipe
   assign dmem_addr_o  = mem_alu;
   assign dmem_wmask_o = mem_ctrl.mem_we ? mem_mask : 4'b0000;
 
-  // pick the value that goes into rd
+  // the value that goes into rd, if it's known before memory answers
   always_comb begin
     case (mem_ctrl.wb_sel)
-      WB_ALU:  mem_result = mem_alu;
-      WB_MEM:  mem_result = mem_load;
-      WB_PC4:  mem_result = mem_pc + 32'd4;
-      WB_IMM:  mem_result = mem_imm;
-      default: mem_result = mem_alu;
+      WB_PC4:  mem_fwd = mem_pc + 32'd4;
+      WB_IMM:  mem_fwd = mem_imm;
+      default: mem_fwd = mem_alu;
     endcase
   end
+
+  assign mem_result = (mem_ctrl.wb_sel == WB_MEM) ? mem_load : mem_fwd;
 
   // ---- MEM/WB register ----
   /* verilator lint_off UNUSEDSIGNAL */
