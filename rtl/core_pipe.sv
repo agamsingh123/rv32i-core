@@ -1,5 +1,6 @@
 // 5-stage pipelined RV32I core.
-// Step 3: forwarding, branches and jumps work. Load-use stalls do not work yet.
+// Handles data hazards (forwarding), load-use hazards (one-cycle stall),
+// and control hazards (flush two instructions when a branch or jump is taken).
 module core_pipe
   import rv32i_pkg::*;
 (
@@ -21,11 +22,12 @@ module core_pipe
 
   logic        ex_go;                             // EX says: we're jumping
   logic [31:0] ex_target;                         // and this is where
+  logic        stall;                             // load-use hazard: wait one cycle
 
   always_ff @(posedge clk_i) begin
     if (rst_i)      if_pc <= 32'h8000_0000;
     else if (ex_go) if_pc <= ex_target;
-    else            if_pc <= if_pc + 32'd4;
+    else if (!stall) if_pc <= if_pc + 32'd4;      // during a stall, stay on the same instruction
   end
 
   assign imem_addr_o = if_pc;
@@ -40,7 +42,7 @@ module core_pipe
       id_valid <= 1'b0;
       id_pc    <= 32'd0;
       id_instr <= NOP;
-    end else begin
+    end else if (!stall) begin                    // during a stall, keep the same instruction
       id_valid <= 1'b1;
       id_pc    <= if_pc;
       id_instr <= if_instr;
@@ -98,7 +100,7 @@ module core_pipe
   logic [31:0] ex_pc, ex_instr, ex_rs1_data, ex_rs2_data, ex_imm;
 
   always_ff @(posedge clk_i) begin
-    if (rst_i || ex_go) begin                     // flush
+    if (rst_i || ex_go || stall) begin            // flush, or a bubble for the stall
       ex_valid    <= 1'b0;
       ex_ctrl     <= '0;
       ex_pc       <= 32'd0;
@@ -116,6 +118,17 @@ module core_pipe
       ex_imm      <= id_imm;
     end
   end
+
+  // load-use hazard: the load in EX won't have its value until the end of MEM
+  logic       ex_is_load;
+  logic [4:0] ex_rd, id_rs1, id_rs2;              // register numbers
+  assign ex_is_load = ex_ctrl.wb_sel == WB_MEM;
+  assign ex_rd      = ex_instr[11:7];
+  assign id_rs1     = id_instr[19:15];
+  assign id_rs2     = id_instr[24:20];
+
+  assign stall = ex_is_load && ex_rd != 5'd0 &&
+                 (ex_rd == id_rs1 || ex_rd == id_rs2);
 
   // ==== EX: run the ALU ======================================================
   logic [31:0] ex_alu_a, ex_alu_b, ex_alu;

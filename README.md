@@ -8,6 +8,10 @@ A 5-stage pipelined RV32I CPU in SystemVerilog, verified against the **Spike** I
 
 ![RV32I single-cycle CPU block diagram](docs/cpu-diagram.svg)
 
+### 5-stage pipeline
+
+![5-stage pipeline diagram](docs/pipeline-diagram.svg)
+
 ## Why this project exists
 
 This is a ground-up rebuild of an earlier pipelined core. The first version worked, but I checked it by looking at waveforms. This version is built **verification-first**: every retired instruction is compared against Spike, so "it works" means "it matches the golden model on N tests", not "the waveform looked right."
@@ -80,3 +84,4 @@ I'm building this project to learn CPU design, and I used an AI assistant (Claud
 To run them, clone [riscv-tests](https://github.com/riscv-software-src/riscv-tests) into your home folder, then run `scripts/riscv_tests.sh`.
 
 - **Spike co-simulation:** 44 programs (about 12,000 instructions) match the Spike reference simulator. Every instruction's PC, encoding, register write and memory access is compared. Run it with `scripts/cosim.sh`.
+- **5-stage pipeline (`rtl/core_pipe.sv`):** matches Spike on the same 45 programs, with forwarding, load-use stalls and branch flushing. Average CPI on these programs is 1.12. Run it with `CORE=pipe scripts/cosim.sh`.

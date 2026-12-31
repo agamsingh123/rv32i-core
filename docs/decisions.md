@@ -199,3 +199,10 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Decision: The pipeline always fetches PC + 4 (predict not taken). If EX finds a jump or taken branch, fetch goes to the target, and IF/ID and ID/EX become nops.
 - Why: The ALU and branch unit are in EX, so that's the earliest the answer is known. A branch that isn't taken costs nothing, a taken one costs 2 cycles.
 - Detail: Branches compare the forwarded values, not the ones read in ID.
+
+## D-030: Stall one cycle for load-use hazards
+- Date: 2026-12-30
+- Status: accepted
+- Decision: If the instruction in EX is a load and ID needs the register it loads, the PC and IF/ID hold for one cycle and a nop goes into EX. After that, normal forwarding from WB supplies the value.
+- Why: Load data arrives at the end of MEM, one cycle too late to forward to the next instruction.
+- Consequences: It compares rs2 even for instructions that don't use it, so it sometimes stalls when it doesn't need to. That costs a cycle but is never wrong.

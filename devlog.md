@@ -106,3 +106,9 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Did:** Added branch resolution in EX and flushing. 39 of 45 programs match Spike.
 **Learned:** A taken branch wastes 2 cycles, because two wrong instructions were already fetched. In EX, always use the forwarded values.
 **Next:** The six that still fail are all loads: the load-use hazard.
+
+## 2026-12-30: The pipeline is complete
+**Milestone:** M4 done
+**Did:** Added the load-use stall. All 45 programs match Spike: 12,263 instructions in 13,779 cycles, CPI 1.12.
+**Learned:** Hazard checks compare register numbers, never values. A bubble is a nop inserted during a stall.
+**Next:** M5, random programs.
