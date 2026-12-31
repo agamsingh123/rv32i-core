@@ -100,3 +100,9 @@ Raw notes for later blog posts and the README. Write the entry while it's fresh;
 **Did:** Added the four pipeline registers, then forwarding for both ALU inputs. smoke.S matches Spike with no nops.
 **Learned:** Carry only what later stages need: rs1 is done after EX, rs2 is still needed for stores. Forward the newest value.
 **Next:** Branches and jumps, then the load-use stall.
+
+## 2026-12-30: Branches and jumps in the pipeline
+**Milestone:** M4 step 3
+**Did:** Added branch resolution in EX and flushing. 39 of 45 programs match Spike.
+**Learned:** A taken branch wastes 2 cycles, because two wrong instructions were already fetched. In EX, always use the forwarded values.
+**Next:** The six that still fail are all loads: the load-use hazard.

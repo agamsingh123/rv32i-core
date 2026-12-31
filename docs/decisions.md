@@ -192,3 +192,10 @@ One entry per decision. Keep them short. These make good interview answers ("why
 - Decision: Each ALU input takes its value from MEM if that instruction writes the register, otherwise from WB, otherwise from the register file. Registers being written in the same cycle they're read are bypassed in ID.
 - Why: Without it, every dependent instruction would have to wait for write-back. MEM is checked first because it holds the more recent write.
 - Detail: x0 is never forwarded. Stores also use the forwarded rs2 value. Load data is not forwarded from MEM, because on real memory it arrives too late in the cycle.
+
+## D-029: Resolve branches in EX, flush two instructions when taken
+- Date: 2026-12-30
+- Status: accepted
+- Decision: The pipeline always fetches PC + 4 (predict not taken). If EX finds a jump or taken branch, fetch goes to the target, and IF/ID and ID/EX become nops.
+- Why: The ALU and branch unit are in EX, so that's the earliest the answer is known. A branch that isn't taken costs nothing, a taken one costs 2 cycles.
+- Detail: Branches compare the forwarded values, not the ones read in ID.

@@ -1,5 +1,5 @@
 // 5-stage pipelined RV32I core.
-// Step 2: forwarding added. Load-use stalls, branches and jumps do not work yet.
+// Step 3: forwarding, branches and jumps work. Load-use stalls do not work yet.
 module core_pipe
   import rv32i_pkg::*;
 (
@@ -19,9 +19,13 @@ module core_pipe
   // ==== IF: fetch the instruction ============================================
   logic [31:0] if_pc, if_instr;
 
+  logic        ex_go;                             // EX says: we're jumping
+  logic [31:0] ex_target;                         // and this is where
+
   always_ff @(posedge clk_i) begin
-    if (rst_i) if_pc <= 32'h8000_0000;
-    else       if_pc <= if_pc + 32'd4;            // jumps come later
+    if (rst_i)      if_pc <= 32'h8000_0000;
+    else if (ex_go) if_pc <= ex_target;
+    else            if_pc <= if_pc + 32'd4;
   end
 
   assign imem_addr_o = if_pc;
@@ -32,7 +36,7 @@ module core_pipe
   logic [31:0] id_pc, id_instr;
 
   always_ff @(posedge clk_i) begin
-    if (rst_i) begin
+    if (rst_i || ex_go) begin                     // flush: throw away the wrong instruction
       id_valid <= 1'b0;
       id_pc    <= 32'd0;
       id_instr <= NOP;
@@ -90,13 +94,11 @@ module core_pipe
 
   // ---- ID/EX register ----
   logic        ex_valid;
-  /* verilator lint_off UNUSEDSIGNAL */
-  ctrl_t       ex_ctrl;                           // branch and jump get used later
-  /* verilator lint_on UNUSEDSIGNAL */
+  ctrl_t       ex_ctrl;
   logic [31:0] ex_pc, ex_instr, ex_rs1_data, ex_rs2_data, ex_imm;
 
   always_ff @(posedge clk_i) begin
-    if (rst_i) begin
+    if (rst_i || ex_go) begin                     // flush
       ex_valid    <= 1'b0;
       ex_ctrl     <= '0;
       ex_pc       <= 32'd0;
@@ -154,6 +156,19 @@ module core_pipe
     .op_i     (ex_ctrl.alu_op),
     .result_o (ex_alu)
   );
+
+  // branches and jumps
+  logic ex_taken;
+
+  branch_unit u_branch (
+    .a_i      (ex_fwd_a),                         // the newest values, not ex_rs1_data
+    .b_i      (ex_fwd_b),
+    .funct3_i (ex_instr[14:12]),
+    .taken_o  (ex_taken)
+  );
+
+  assign ex_go     = ex_ctrl.jump || (ex_ctrl.branch && ex_taken);
+  assign ex_target = {ex_alu[31:1], 1'b0};
 
   // ---- EX/MEM register ----
   logic        mem_valid;
