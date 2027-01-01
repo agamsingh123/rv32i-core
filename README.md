@@ -16,16 +16,7 @@ A 5-stage pipelined RV32I CPU in SystemVerilog, verified against the **Spike** I
 
 This is a ground-up rebuild of an earlier pipelined core. The first version worked, but I checked it by looking at waveforms. This version is built **verification-first**: every retired instruction is compared against Spike, so "it works" means "it matches the golden model on N tests", not "the waveform looked right."
 
-## Highlights (fill in as they become true)
 
-- [ ] RV32I base ISA (see [spec](docs/design-spec.md#1-isa-scope) for exact scope)
-- [ ] Classic 5-stage pipeline: IF / ID / EX / MEM / WB
-- [ ] Full forwarding, load-use stall, branch flush
-- [ ] Self-checking unit testbenches for every datapath block
-- [ ] Commit-log co-simulation against Spike
-- [ ] Passes `rv32ui` tests from `riscv-tests`: __/__
-- [ ] Passes ___ randomized instruction streams from `riscv-dv`
-- [ ] Runs on Nexys A7 at ___ MHz
 
 ## Repo layout
 
